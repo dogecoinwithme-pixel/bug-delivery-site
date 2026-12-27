@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Manual and automated penetration testing by Eddie Gaines. Web app, API, attack surface and retest services.">
+<title>Bug_Delivery by Hackesteck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20x%3D%224%22%20y%3D%227%22%20width%3D%2256%22%20height%3D%2240%22%20rx%3D%224%22%20fill%3D%22%230b110d%22%20stroke%3D%22%235cf28c%22%20stroke-width%3D%222.5%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%235cf28c%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2014l4%203-4%203%22/%3E%3Cpath%20d%3D%22M18%2017h18%22/%3E%3Cpath%20d%3D%22M14%2025h30%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M18%2032h22%22%20opacity%3D%22.8%22/%3E%3Cpath%20d%3D%22M14%2039h12%22/%3E%3C/g%3E%3Crect%20x%3D%2229%22%20y%3D%2235.5%22%20width%3D%224.5%22%20height%3D%227%22%20fill%3D%22%235cf28c%22/%3E%3Cpath%20d%3D%22M27%2047h10l2%207H25z%22%20fill%3D%22%235cf28c%22%20opacity%3D%22.7%22/%3E%3Crect%20x%3D%2218%22%20y%3D%2254%22%20width%3D%2228%22%20height%3D%223.5%22%20rx%3D%221.5%22%20fill%3D%22%235cf28c%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050806;--band:#0b110d;--card:#111a14;--ink:#e6efe8;--mut:#9fb3a5;--line:#1f2e24;--acc:#5cf28c;--acc2:#1f9d4f;--on:#04140a;
+--fd:"Chakra Petch","Arial Narrow",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--fb);overflow-x:clip}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h1,h2,h3{font-family:var(--fd);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.kick{color:var(--acc);font-weight:600;font-size:15px;margin-bottom:12px}
+.lead{color:var(--mut);font-size:18px;max-width:64ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:6px;font:600 15px var(--fb);text-decoration:none;border:1.5px solid var(--acc);color:var(--acc);background:transparent;cursor:pointer}
+.btn.p{background:var(--acc);color:var(--on)}
+.btn:hover{filter:brightness(1.1)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+section{border-top:1px solid var(--line)}
+section>.wrap{padding-block:80px}
+.alt{background:var(--band)}
+
+/* nav */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mark{font:700 22px var(--fd);color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.mark{display:inline-flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;flex:none;filter:drop-shadow(0 0 6px #5cf28c66)}
+.mark b{color:var(--acc)}
+.mark small{font:500 14px var(--fb);color:var(--mut);letter-spacing:0}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--mut);text-decoration:none;font-size:14.5px;font-weight:500}
+nav a:hover{color:var(--ink)}
+nav .btn{min-height:38px;padding:0 14px;font-size:14px;color:var(--on)}
+
+/* hero */
+.hero{border-top:0;background:radial-gradient(ellipse at 75% 40%,#0d2a17 0%,var(--bg) 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center;padding-block:56px 64px}
+.hero h1{font-size:clamp(40px,5.6vw,68px)}
+.hero .lead{font-size:19px;margin:22px 0 30px}
+.art{position:relative;margin:0}
+.art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%;border-radius:10px;border:1px solid var(--line);box-shadow:0 0 80px -20px #1f9d4f88}
+.art figcaption{position:absolute;left:14px;right:14px;bottom:14px;background:#050806e6;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.55 var(--fm);color:var(--mut)}
+.art figcaption b{color:var(--acc);font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:44px}
+.stat{background:var(--card);padding:26px 22px}
+.stat .n{font:700 clamp(38px,4.4vw,54px)/1 var(--fd);color:var(--acc)}
+.stat h3{font:600 16px var(--fb);margin:12px 0 6px}
+.stat p{color:var(--mut);font-size:14.5px}
+.fine{color:var(--mut);font-size:13.5px;margin-top:16px;max-width:90ch}
+
+/* disclosures */
+.disc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.d{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--card)}
+.d .who{font-size:13.5px;color:var(--mut)}
+.d h3{font:600 17px/1.35 var(--fb);margin:8px 0 12px}
+.tag{display:inline-block;font:600 12.5px var(--fm);padding:3px 9px;border-radius:4px;background:#5cf28c1f;color:var(--acc);border:1px solid #5cf28c44}
+.verify{margin-top:22px;font-size:15px}
+.grp{font:600 20px var(--fb);margin:40px 0 0}
+.bugs{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}
+.bugs th{text-align:left;font:600 13px var(--fb);color:var(--mut);padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+.bugs td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bugs td:last-child{color:var(--acc);font:600 14px var(--fm);white-space:nowrap}
+.dupes{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.dupes li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.dupes .m{color:var(--mut);font:13.5px var(--fm)}
+@media(max-width:600px){.dupes li{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* value */
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.v{border-top:2px solid var(--acc);padding-top:18px}
+.v h3{font:600 19px var(--fb);margin-bottom:8px}
+.v p{color:var(--mut)}
+
+/* services */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.mode{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--card)}
+.mode h3{font-size:28px;color:var(--acc)}
+.mode .sub{color:var(--mut);margin:6px 0 16px}
+.mode ul{margin:0;padding-left:18px;display:grid;gap:10px}
+.mode b{color:var(--ink)}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}}
+.svcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.svc{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.svc .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.svc .num{font:700 34px/1 var(--fd);color:var(--acc)}
+.price{font:13.5px var(--fm);color:var(--mut);border:1px dashed var(--mut);border-radius:4px;padding:3px 9px}
+.svc h3{font-size:25px}
+.svc .tt{font:600 14px var(--fb);color:var(--acc)}
+.svc p{color:var(--mut)}
+.svc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.svc li{font-size:13.5px;border:1px solid var(--line);border-radius:4px;padding:4px 10px}
+
+/* why */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:40px}
+.w{background:var(--band);padding:26px}
+.w h3{font:600 18px var(--fb);margin-bottom:8px;color:var(--ink)}
+.w h3::before{content:"> ";color:var(--acc);font-family:var(--fm)}
+.w p{color:var(--mut);font-size:15.5px}
+
+.rep{border:1px solid var(--line);border-radius:12px;padding:26px;background:var(--card);margin-top:36px;max-width:900px}
+.rephead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px var(--fm);color:var(--mut);padding-bottom:14px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.sevb{background:#ff9e5c;color:#1a0e04;font-weight:600;padding:2px 10px;border-radius:4px}
+.rep h3{font:600 21px/1.3 var(--fb);margin-bottom:16px}
+.rep dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 16px;margin:0}
+.rep dt{color:var(--mut);font-size:14px}.rep dd{margin:0}
+.repro{font:600 14px var(--fb);margin:18px 0 8px}
+.rep pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:13.5px/1.6 var(--fm);margin:0 0 18px;color:var(--acc)}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;max-width:900px}
+.parts div{border-top:2px solid var(--acc);padding-top:10px}.parts b{display:block}.parts span{color:var(--mut);font-size:14px}
+.faq{display:grid;gap:10px;margin-top:32px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 20px}
+.faq summary{cursor:pointer;font-weight:600;min-height:56px;display:flex;align-items:center;list-style:none}
+.faq summary::after{content:"+";margin-left:auto;color:var(--acc);font:600 22px var(--fm)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--mut);padding-bottom:18px}
+@media(max-width:600px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}.rep dl{grid-template-columns:minmax(0,1fr);gap:2px}.rep dd{margin-bottom:10px}}
+/* founder */
+.person{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start;margin-top:40px;border:1px solid var(--line);border-radius:14px;padding:28px;background:var(--card)}
+.person img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:10px;display:block}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}
+.gal figure{margin:0}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.gal figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+@media(max-width:960px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.person h3{font-size:32px}
+.role{color:var(--acc);font-weight:600;margin:6px 0 2px}
+.loc{color:var(--mut);font-size:14.5px;margin-bottom:16px}
+.person p.bio{color:var(--ink);max-width:62ch}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.skills span{font-size:13.5px;border:1px solid var(--line);border-radius:4px;padding:4px 10px;color:var(--mut)}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.pstats div{border-top:1px solid var(--line);padding-top:10px}
+.pstats b{display:block;font:700 26px var(--fd);color:var(--acc)}
+.pstats span{font-size:13.5px;color:var(--mut)}
+.links{display:flex;flex-wrap:wrap;gap:16px;font-weight:600}
+
+/* steps */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:24px;background:var(--card)}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font:700 30px/1 var(--fd);color:var(--acc);margin-bottom:14px}
+.steps h3{font:600 18px var(--fb);margin-bottom:8px}
+.steps p{color:var(--mut);font-size:15.5px}
+.steps li.key{border-color:var(--acc2)}
+
+/* collab */
+.collab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:32px;align-items:center}
+.chips{display:grid;gap:10px}
+.chips div{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--card)}
+.chips b{color:var(--acc);font-family:var(--fd);font-size:19px;display:block}
+.chips span{color:var(--mut);font-size:14px}
+
+/* contact */
+.cta{background:radial-gradient(ellipse at 20% 0%,#0d2a17 0%,var(--band) 55%)}
+.howto{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:h}
+.howto li{counter-increment:h;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--card);color:var(--mut)}
+.howto li::before{content:counter(h);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on);font:700 15px var(--fd);margin-bottom:10px}
+.howto b{display:block;color:var(--ink)}
+@media(max-width:600px){.howto{grid-template-columns:minmax(0,1fr)}}
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:36px}
+form{display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,label.l{font-weight:600;font-size:14.5px;margin-bottom:4px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-size:15px}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px}
+input[type=text],textarea,select{width:100%;font:16px var(--fb);padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-height:46px}
+textarea{min-height:88px;resize:vertical}
+.brief{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.brief pre{margin:0;flex:1;min-height:230px;font:13.5px/1.65 var(--fm);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mail{font:14.5px var(--fm);user-select:all;padding:8px 12px;border:1px dashed var(--mut);border-radius:6px}
+.st{font:13.5px var(--fm);color:var(--acc)}
+
+footer{border-top:1px solid var(--line);background:var(--bg)}
+footer .wrap{padding-block:48px 32px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+.fgrid h4{margin:0 0 10px;font:600 14px var(--fb)}
+.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fgrid a{color:var(--mut);text-decoration:none;font-size:14.5px}
+.fgrid a:hover{color:var(--acc)}
+.fgrid p{color:var(--mut);font-size:14.5px;margin-top:10px;max-width:40ch}
+.legal{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
+
+@media(max-width:960px){
+  .hero .wrap,.person,.collab,.book{grid-template-columns:minmax(0,1fr)}
+  .art{max-width:460px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .disc,.vals,.why,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .svcs{grid-template-columns:minmax(0,1fr)}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav a:not(.btn){display:none}
+}
+@media(max-width:600px){
+  section>.wrap{padding-block:56px}
+  .stats,.disc,.vals,.why,.steps,.checks,.fgrid{grid-template-columns:minmax(0,1fr)}
+  .pstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="7" width="56" height="40" rx="4" fill="#0b110d" stroke="#5cf28c" stroke-width="2.5"/><g fill="none" stroke="#5cf28c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l4 3-4 3"/><path d="M18 17h18"/><path d="M14 25h30" opacity=".6"/><path d="M18 32h22" opacity=".8"/><path d="M14 39h12"/></g><rect x="29" y="35.5" width="4.5" height="7" fill="#5cf28c"/><path d="M27 47h10l2 7H25z" fill="#5cf28c" opacity=".7"/><rect x="18" y="54" width="28" height="3.5" rx="1.5" fill="#5cf28c"/></svg><span>Bug_<b>Delivery</b> <small>by Hackesteck</small></span></a>
+    <nav aria-label="Sections">
+      <a href="#testing">Manual + automated</a>
+      <a href="#services">Services</a>
+      <a href="#record">Track record</a>
+      <a href="#process">Process</a>
+      <a href="#founder">About</a>
+      <a class="btn p" href="#contact">Book a consultation</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kick">Manual and automated penetration testing · Smyrna, Tennessee · remote engagements</div>
+      <h1>Tested by a researcher who has to prove every bug.</h1>
+      <p class="lead">Bug_Delivery by Hackesteck is the testing practice of Eddie Gaines, a bug bounty researcher on Intigriti and Bugcrowd. I pair my own automated recon and scanning tools with hands-on manual testing of web applications, APIs and internet-facing systems. Every finding you get comes with a reproduction your team can run and proof that the harm actually happened.</p>
+      <div class="btns">
+        <a class="btn p" href="#contact">Book a consultation</a>
+        <a class="btn" href="#services">See the services</a>
+      </div>
+    </div>
+    <figure class="art">
+      <img src="hero-ocean.jpg" alt="Eddie Gaines on the beach by a pier, in an Intigriti shirt and cap">
+      <figcaption><b>Impact rule:</b> I observed &lt;system&gt; do &lt;harmful thing&gt;, evidenced by &lt;captured artifact&gt;. No "could" or "would". If I can't show it, it isn't scored.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="record" class="alt">
+  <div class="wrap">
+    <div class="kick">Researcher track record</div>
+    <h2>Accepted research you can check yourself.</h2>
+    <p class="lead">Bug bounty triage is unforgiving: a report without demonstrated impact gets closed, and a duplicate earns nothing. That is the standard I bring to client work, and these results came from meeting it.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">7</div><h3>Accepted reports</h3><p>On my public Intigriti researcher profile.</p></div>
+      <div class="stat"><div class="n">P2</div><h3>Account takeover accepted</h3><p>A High-priority authentication bypass, accepted on Bugcrowd in December 2026.</p></div>
+      <div class="stat"><div class="n">#1</div><h3>Quarterly leaderboard</h3><p>Top researcher on one Intigriti program's quarterly leaderboard, July 2026.</p></div>
+      <div class="stat"><div class="n">4</div><h3>Intigriti challenges solved</h3><p>Monthly challenges accepted from June to October 2026.</p></div>
+    </div>
+    <p class="fine">Figures come from my public Intigriti profile and the platforms' acceptance emails, as of December 2026.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kick">Bugs I've found</div>
+    <h2>Real findings, accepted and duplicate.</h2>
+    <p class="lead">Every bug below is one I found and reported myself, shown by type, platform and severity only. Accepted means the program confirmed it as valid. Duplicate means it was a real bug that another researcher happened to report first.</p>
+    <h3 class="grp">Accepted</h3>
+    <table class="bugs" id="t-acc"></table>
+    <h3 class="grp">Duplicates</h3>
+    <table class="bugs" id="t-dup"></table>
+    <h3 class="grp">Practice challenges</h3>
+    <table class="bugs" id="t-chal"></table>
+    <p class="fine">These findings came from bug bounty programs, not client engagements, and no organization endorses this service.</p>
+    <p class="verify">Check my researcher profiles: <a href="https://app.intigriti.com/profile/hackesteck">Intigriti profile (hackesteck)</a> · Bugcrowd: hackesteck</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick">What this means for your business</div>
+    <h2>Findings your engineers can act on the same day.</h2>
+    <p class="lead">A list of scanner warnings doesn't tell you what an attacker can actually do. I look for the flaws that let someone take over an account, reach data they shouldn't, or abuse a workflow your business depends on.</p>
+    <div class="vals">
+      <div class="v"><h3>Automation for coverage, hands for depth</h3><p>My tools sweep your whole attack surface fast. Then I test access control, login flows and business logic by hand, where scanners miss the most.</p></div>
+      <div class="v"><h3>Proven before it's scored</h3><p>Every reported issue has a control request and captured evidence. Anything unproven is listed as an observation with no severity.</p></div>
+      <div class="v"><h3>Fixes that stick</h3><p>Clear remediation steps, plus a retest of the original reproduction against your patch.</p></div>
+    </div>
+    <div class="btns" style="margin-top:36px"><a class="btn" href="#contact">Talk to the tester</a></div>
+  </div>
+</section>
+
+<section id="testing">
+  <div class="wrap">
+    <div class="kick">Manual and automated testing</div>
+    <h2>Two ways of testing, one report.</h2>
+    <p class="lead">Automation finds the ground to cover. Manual testing finds what's actually exploitable there. Every automated hit is confirmed by hand before it reaches your report.</p>
+    <div class="modes">
+      <div class="mode"><h3>Automated</h3><p class="sub">Speed and coverage, from tools I built and run myself</p><ul>
+        <li><b>Recon bot:</b> my own 15-skill recon and surface-mapping system, with safety profiles per engagement</li>
+        <li><b>Subdomain mapping:</b> passive and active enumeration down to second-level subdomains</li>
+        <li><b>JavaScript mining:</b> hidden endpoints, parameters and feature flags pulled from shipped code</li>
+        <li><b>Secret scanning:</b> leaked keys and tokens in public code and responses</li>
+        <li><b>Differential authorization runner:</b> the same requests replayed across roles to flag access-control gaps</li>
+      </ul></div>
+      <div class="mode"><h3>Manual</h3><p class="sub">Judgment and depth, where real attackers spend their time</p><ul>
+        <li><b>Authentication and OAuth:</b> login, session, password reset and token flows</li>
+        <li><b>Access control:</b> what each role and tenant can really reach</li>
+        <li><b>Business logic:</b> workflows bent in ways no scanner understands</li>
+        <li><b>AI agents:</b> prompt injection and approval bypass in AI features</li>
+        <li><b>Validation:</b> a control request and captured proof for every finding</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="alt">
+  <div class="wrap">
+    <div class="kick">Services</div>
+    <h2>Four focused services, done thoroughly.</h2>
+    <p class="lead">Each engagement combines my automated tooling with manual testing, is led by me, and is scoped to how your systems are actually exposed. Nothing is tested until written authorization is signed.</p>
+    <div class="svcs" id="svcs"></div>
+    <p class="fine">Starting prices and turnaround times depend on the number of user roles, endpoints and hosts in scope. You get a fixed quote and agreed dates in your written scope before any work starts. 33% is due when you sign the scope, and the rest when I deliver the report.</p>
+  </div>
+</section>
+
+<section id="sample">
+  <div class="wrap">
+    <div class="kick">Sample report</div>
+    <h2>What lands in your inbox.</h2>
+    <p class="lead">Every finding is written like this one. This is a sample on a made-up app, so you can see the format before you book.</p>
+    <div class="rep">
+      <div class="rephead"><span>Finding 01 · Sample, fictional app</span><span class="sevb">High</span></div>
+      <h3>Password reset link stays valid after use, allowing account takeover</h3>
+      <dl>
+        <dt>Asset</dt><dd>app.example.test, password reset flow</dd>
+        <dt>Impact</dt><dd>I observed the app accept a password reset link a second time and set a new password, evidenced by a successful login with that second password.</dd>
+        <dt>Control</dt><dd>A fresh, unused reset link works once, as expected.</dd>
+        <dt>Test</dt><dd>The same link, used again after the reset, is accepted instead of rejected.</dd>
+      </dl>
+      <div class="repro">Reproduction (runs from any terminal)</div>
+<pre><code>curl -s -X POST https://app.example.test/api/reset \
+  -d 'token=SAMPLE_USED_TOKEN&amp;password=NewPass-2'
+# Expected: 400 token already used
+# Observed: 200 password updated</code></pre>
+      <dl>
+        <dt>Fix</dt><dd>Mark each reset token as used on first success and reject any later use. Expire unused tokens after a short time.</dd>
+        <dt>Retest</dt><dd>Rerun the command above. A 400 response means the fix holds.</dd>
+      </dl>
+    </div>
+    <div class="parts">
+      <div><b>Summary</b><span>One page in plain English for decision makers</span></div>
+      <div><b>Findings</b><span>Each with impact, control, reproduction and fix</span></div>
+      <div><b>Observations</b><span>Unproven items, listed with no severity</span></div>
+      <div><b>Retest</b><span>Status of every fix after you patch</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick">Why Bug_Delivery</div>
+    <h2>Built on how attackers actually work.</h2>
+    <div class="why" id="why"></div>
+  </div>
+</section>
+
+<section id="founder">
+  <div class="wrap">
+    <div class="kick">Who does the testing</div>
+    <h2>One researcher, start to finish.</h2>
+    <div class="person">
+      <img src="headshot.jpg" alt="Portrait of Eddie Gaines, founder of Bug_Delivery by Hackesteck">
+      <div>
+        <h3>Eddie Gaines</h3>
+        <div class="role">Founder and penetration tester</div>
+        <div class="loc">Smyrna, Tennessee, United States</div>
+        <p class="bio">I've hunted full time on Bugcrowd and Intigriti since March 2026, focused on integrity bugs: authentication bypass, missing authorization, business logic, and AI agents that can be talked out of their own approval checks. I start every test by learning how the application really works, then look for the human errors in configuration and admin seams that tools don't see.</p>
+        <div class="skills"><span>Web application security</span><span>Authentication and OAuth</span><span>Missing authentication (CWE-306)</span><span>Business logic</span><span>API security</span><span>AI agents and prompt injection</span><span>Attack surface recon</span></div>
+        <div class="pstats">
+          <div><b>7</b><span>Accepted Intigriti reports</span></div>
+          <div><b>High</b><span>P2 account takeover, Bugcrowd</span></div>
+          <div><b>2026</b><span>DeVry Cyber Security certificate, with honors (Aug 2026)</span></div>
+        </div>
+        <div class="links"><a href="https://app.intigriti.com/profile/hackesteck">Intigriti</a><span style="color:var(--mut)">Bugcrowd: hackesteck</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick">Off the clock</div>
+    <h2>The person behind the reports.</h2>
+    <p class="lead">You'll work with me directly, from the first call to the retest. Here's a little of life away from the keyboard.</p>
+    <div class="gal">
+      <figure><img src="g-intigriti.jpg" alt="Eddie from behind, wearing an Intigriti cap and shirt" loading="lazy"><figcaption>Repping the platform where it started</figcaption></figure>
+      <figure><img src="g-rocks.jpg" alt="Eddie standing on red rocks with mountains behind" loading="lazy"><figcaption>Out among the red rocks</figcaption></figure>
+      <figure><img src="g-wall.jpg" alt="Eddie standing in front of a stone fountain and brick wall" loading="lazy"><figcaption>On the road</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="kick">How engagements work</div>
+    <h2>A written, authorized process from day one.</h2>
+    <p class="lead">Every engagement follows the same six steps, from the first call to confirming your fixes.</p>
+    <ol class="steps">
+      <li><h3>Consultation and scoping</h3><p>We talk through your application or infrastructure, your goals and your limits, and settle on a precise scope.</p></li>
+      <li class="key"><h3>Written authorization</h3><p>You sign a scope agreement and rules of engagement covering assets, test windows and contacts. No testing happens before this.</p></li>
+      <li><h3>Automated recon and mapping</h3><p>My tools map your attack surface, down to forgotten subdomains and hidden parameters, and I mark where the real risk sits.</p></li>
+      <li><h3>Manual testing with controls</h3><p>Each lead, automated or not, is tested by hand against a control request, so only issues that truly behave differently make it through.</p></li>
+      <li><h3>Report and remediation</h3><p>You get a technical report with copy-paste reproduction steps, observed impact and prioritized fixes.</p></li>
+      <li><h3>Retest and sign-off</h3><p>Where agreed, I rerun each reproduction against your patch and try the edges of the fix.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <div class="kick">FAQ</div>
+    <h2>Quick answers before you book.</h2>
+    <div class="faq">
+      <details><summary>Will testing take my site down?</summary><p>No. I don't run load or denial-of-service tests, and testing happens in the time windows we agree in your scope.</p></details>
+      <details><summary>Do you test my live site?</summary><p>Only if you choose production in your scope. A staging copy is preferred, and you pick which one.</p></details>
+      <details><summary>What do you need from me?</summary><p>Signed written authorization, the list of assets in scope, a test account for each user role, and a contact I can reach during testing.</p></details>
+      <details><summary>How does payment work?</summary><p>You get a fixed quote first. 33% is due when you sign the scope, and the rest is due when I deliver the report.</p></details>
+      <details><summary>What do I get at the end?</summary><p>A report like the sample above: every finding with proof, a reproduction your team can run, and a clear fix. Unproven items are listed separately so nobody chases a false alarm.</p></details>
+      <details><summary>Will my findings stay private?</summary><p>Yes. Your report goes to you only, and nothing about your systems is published or shared.</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap collab">
+    <div>
+      <div class="kick">For other researchers</div>
+      <h2>Want to collaborate on an engagement?</h2>
+      <p class="lead">I'm open to working alongside other researchers with a public, checkable bug bounty record. If that's you, email me with a link to your platform profile.</p>
+      <div class="btns" style="margin-top:24px"><a class="btn" href="#contact">Get in touch</a></div>
+    </div>
+    <div class="chips">
+      <div><b>Project based</b><span>Paired on specific client engagements</span></div>
+      <div><b>Public profile</b><span>A verifiable research record is required</span></div>
+      <div><b>Researcher to researcher</b><span>No middle layer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="cta">
+  <div class="wrap">
+    <div class="kick">Book a consultation</div>
+    <h2>Find the vulnerabilities before someone else does.</h2>
+    <p class="lead">Booking takes three steps, and nothing is sent until you press Send in your own email.</p>
+    <ol class="howto">
+      <li><b>Fill in the form.</b> Your consultation brief builds itself on the right as you type.</li>
+      <li><b>Open your email.</b> Press Open in email app, or use Copy brief and Copy email and paste both into your webmail.</li>
+      <li><b>Press Send.</b> I reply with a fixed quote and a draft rules of engagement.</li>
+    </ol>
+    <div class="book">
+      <form id="scope" novalidate>
+        <fieldset>
+          <legend>Services needed</legend>
+          <div class="checks">
+            <label><input type="checkbox" id="s-web" name="svc" value="Web application penetration testing" checked> Web app</label>
+            <label><input type="checkbox" id="s-api" name="svc" value="API and GraphQL testing"> API / GraphQL</label>
+            <label><input type="checkbox" id="s-ext" name="svc" value="External attack surface testing"> Attack surface</label>
+            <label><input type="checkbox" id="s-re" name="svc" value="Retest and fix verification"> Retest</label>
+          </div>
+        </fieldset>
+        <div><label class="l" for="org">Company</label><input type="text" id="org" placeholder="Example Co."></div>
+        <div><label class="l" for="assets">Assets in scope</label><textarea id="assets" placeholder="app.example.com, api.example.com, *.example.com"></textarea></div>
+        <div><label class="l" for="roles">User roles to test</label>
+          <select id="roles"><option>1 role</option><option selected>2 to 3 roles</option><option>4 or more roles, or multi-tenant</option></select></div>
+        <div><label class="l" for="env">Environment</label>
+          <select id="env"><option selected>Staging</option><option>Production</option><option>Both</option></select></div>
+        <div><label class="l" for="when">Preferred start</label><input type="text" id="when" placeholder="e.g. first week of February"></div>
+      </form>
+      <div class="brief" aria-live="polite">
+        <div class="kick" style="margin:0">Your consultation brief</div>
+        <pre id="out"></pre>
+        <div class="row"><button class="btn p" type="button" id="copy">Copy brief</button><span class="st" id="st"></span></div>
+        <div class="row" style="font-size:14.5px;color:var(--mut)">Email it to <span class="mail" id="mail">eddiegaines759@gmail.com</span>
+          <button class="btn" type="button" id="copymail" style="min-height:40px;padding:0 14px;font-size:14px">Copy email</button>
+          <a class="btn" id="mailto" href="mailto:eddiegaines759@gmail.com" style="min-height:40px;padding:0 14px;font-size:14px">Open in email app</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="mark" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="7" width="56" height="40" rx="4" fill="#0b110d" stroke="#5cf28c" stroke-width="2.5"/><g fill="none" stroke="#5cf28c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l4 3-4 3"/><path d="M18 17h18"/><path d="M14 25h30" opacity=".6"/><path d="M18 32h22" opacity=".8"/><path d="M14 39h12"/></g><rect x="29" y="35.5" width="4.5" height="7" fill="#5cf28c"/><path d="M27 47h10l2 7H25z" fill="#5cf28c" opacity=".7"/><rect x="18" y="54" width="28" height="3.5" rx="1.5" fill="#5cf28c"/></svg><span>Bug_<b>Delivery</b> <small>by Hackesteck</small></span></a><p>Independent, researcher-led manual and automated penetration testing for businesses that want to find the vulnerabilities first.</p></div>
+      <div><h4>Services</h4><ul><li><a href="#services">Web application testing</a></li><li><a href="#services">API and GraphQL testing</a></li><li><a href="#services">External attack surface</a></li><li><a href="#services">Retest and fix verification</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#founder">About</a></li><li><a href="#process">Process</a></li><li><a href="#sample">Sample report</a></li><li><a href="#faq">FAQ</a></li><li><a href="#record">Track record</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h4>Connect</h4><ul><li><a href="https://app.intigriti.com/profile/hackesteck">Intigriti</a></li><li><a href="mailto:eddiegaines759@gmail.com">eddiegaines759@gmail.com</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Bug_Delivery by Hackesteck · Eddie Gaines</span><span>Authorized testing only, under a signed scope agreement.</span></div>
+  </div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tbl=(id,rows)=>{document.getElementById(id).innerHTML='<thead><tr><th>Type</th><th>Platform</th><th>Severity</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>'};
+tbl('t-acc',[
+  ['Account takeover','Bugcrowd','P2'],
+  ['AI agent approval bypass','Intigriti','High'],
+  ['Missing authentication (CWE-306)','Intigriti','High'],
+  ['AI agent permission bypass','Intigriti','Medium'],
+  ['Exposed cloud storage','Intigriti','Not rated']
+]);
+tbl('t-dup',[
+  ['Account takeover','Bugcrowd','P2'],
+  ['SSRF','Bugcrowd','Not rated'],
+  ['SSRF','Intigriti','Not rated'],
+  ['Authentication bypass','Bugcrowd','Not rated'],
+  ['Secret disclosure','Bugcrowd','Not rated'],
+  ['Credential exposure','Intigriti','Not rated'],
+  ['Arbitrary file write','Intigriti','Not rated'],
+  ['Personal data exposure','Intigriti','Not rated'],
+  ['OAuth misconfiguration','Intigriti','Not rated']
+]);
+tbl('t-chal',[
+  ['Business logic flaw','Intigriti','Not rated'],
+  ['SQL injection','Intigriti','Not rated'],
+  ['Stored XSS','Intigriti','Not rated'],
+  ['CSP bypass','Intigriti','Not rated']
+]);
+
+const svcs=[
+  ['Web application penetration testing','$999','About 5 business days','Manual testing of your web application: how users log in, what each role can reach, and where the business logic can be bent.',['Automated scanning','Manual authentication testing','Authorization and access control','Business logic','OWASP Top 10']],
+  ['API and GraphQL testing','$799','About 3 to 5 business days','REST and GraphQL authorization at the object and field level, token and OAuth flows, and what your API gives away without asking.',['Object and field-level authorization','OAuth and token flows','Mass assignment','Introspection and persisted queries','Rate limits']],
+  ['External attack surface testing','$499','About 2 to 3 business days','Your internet-facing footprint mapped and tested, including the second-level subdomains, dev hosts and admin panels people forget about.',['Automated subdomain mapping','JavaScript endpoint mining','Exposed services','Dev and admin seams','Cloud storage and takeover checks']],
+  ['Retest and fix verification','$199','About 1 to 2 business days','I rerun the original reproduction against your fix and probe its edges, so a partial patch never gets marked closed.',['Original reproduction rerun','Bypass attempts on the fix','Signed-off status']]
+];
+document.getElementById('svcs').innerHTML=svcs.map(([h,pr,tt,p,l],i)=>`<article class="svc"><div class="top"><span class="num">0${i+1}</span><span class="price">From ${esc(pr)}</span></div><h3>${esc(h)}</h3><div class="tt">Typical turnaround: ${esc(tt)}</div><p>${esc(p)}</p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('');
+
+const why=[
+  ['Researcher-led testing','The person who scopes your test is the person who runs it. No hand-off to a junior and no checklist-only work.'],
+  ['A record you can verify','My accepted research sits on public bug bounty profiles you can check before you hire me.'],
+  ['Controls before conclusions','Every lead is compared against a control request, so you get confirmed issues, not raw scanner output.'],
+  ['Integrity and logic focus','I go after the access-control, authorization and workflow flaws that automated tools routinely miss.'],
+  ['Reproductions that run for you','Steps are written for your environment, as one command or one request wherever possible.'],
+  ['Direct line to the tester','You talk to me throughout the engagement, with no account manager in between.']
+];
+document.getElementById('why').innerHTML=why.map(([h,p])=>`<div class="w"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+const f=document.getElementById('scope'),out=document.getElementById('out'),st=document.getElementById('st'),mt=document.getElementById('mailto');
+const v=id=>document.getElementById(id).value.trim();
+const build=()=>{
+  const s=[...f.querySelectorAll('input[name=svc]:checked')].map(i=>'  - '+i.value);
+  const subj='Pentest consultation'+(v('org')?' - '+v('org'):'');
+  out.textContent='Subject: '+subj+'\n\nCompany: '+(v('org')||'[company]')+'\nServices:\n'+(s.length?s.join('\n'):'  - [pick at least one]')+'\nAssets in scope: '+(v('assets')||'[domains / APIs]')+'\nUser roles: '+v('roles')+'\nEnvironment: '+v('env')+'\nPreferred start: '+(v('when')||'[date]')+'\n\nWe own the assets above or are authorized to have them tested.';
+  mt.href='mailto:eddiegaines759@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(out.textContent);
+};
+const pick=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent='Selected, press Ctrl or Cmd + C';};
+const copy=(t,el,msg)=>{try{navigator.clipboard.writeText(t).then(()=>{st.textContent=msg},()=>pick(el))}catch(e){pick(el)}};
+f.addEventListener('input',build);f.addEventListener('change',build);
+f.addEventListener('submit',e=>e.preventDefault());
+document.getElementById('copy').addEventListener('click',()=>copy(out.textContent,out,'Brief copied'));
+document.getElementById('copymail').addEventListener('click',()=>{const m=document.getElementById('mail');copy(m.textContent,m,'Email copied')});
+build();
+}
+</script>
+</body>
+</html>

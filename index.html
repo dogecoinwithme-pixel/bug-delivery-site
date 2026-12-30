@@ -209,6 +209,17 @@ footer .wrap{padding-block:48px 32px}
   .stats,.disc,.vals,.why,.steps,.checks,.fgrid{grid-template-columns:minmax(0,1fr)}
   .pstats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* pay */
+[hidden]{display:none!important}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:36px}
+.pay form{align-content:start}
+.pay .checks label{min-height:52px}
+input[type=radio]{accent-color:var(--acc);width:18px;height:18px;flex:none}
+.due{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.due .amt{font:700 clamp(38px,4.4vw,54px)/1 var(--fd);color:var(--acc);overflow-wrap:anywhere}
+.due p{color:var(--mut);font-size:15px}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+@media(max-width:960px){.pay{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -428,7 +439,7 @@ footer .wrap{padding-block:48px 32px}
       <details><summary>Will testing take my site down?</summary><p>No. I don't run load or denial-of-service tests, and testing happens in the time windows we agree in your scope.</p></details>
       <details><summary>Do you test my live site?</summary><p>Only if you choose production in your scope. A staging copy is preferred, and you pick which one.</p></details>
       <details><summary>What do you need from me?</summary><p>Signed written authorization, the list of assets in scope, a test account for each user role, and a contact I can reach during testing.</p></details>
-      <details><summary>How does payment work?</summary><p>You get a fixed quote first. 33% is due when you sign the scope, and the rest is due when I deliver the report.</p></details>
+      <details><summary>How does payment work?</summary><p>You get a fixed quote first. 33% is due when you sign the scope, and the rest is due when I deliver the report.<span id="faqpay" hidden> Once your scope is signed, you can pay in the <a href="#pay">Pay your invoice</a> section.</span></p></details>
       <details><summary>What do I get at the end?</summary><p>A report like the sample above: every finding with proof, a reproduction your team can run, and a clear fix. Unproven items are listed separately so nobody chases a false alarm.</p></details>
       <details><summary>Will my findings stay private?</summary><p>Yes. Your report goes to you only, and nothing about your systems is published or shared.</p></details>
     </div>
@@ -447,6 +458,36 @@ footer .wrap{padding-block:48px 32px}
       <div><b>Project based</b><span>Paired on specific client engagements</span></div>
       <div><b>Public profile</b><span>A verifiable research record is required</span></div>
       <div><b>Researcher to researcher</b><span>No middle layer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pay" class="alt" hidden>
+  <div class="wrap">
+    <div class="kick">For clients</div>
+    <h2>Pay your invoice.</h2>
+    <p class="lead">Pay only after you've signed your scope. Enter the total from your written quote and choose which payment you're making.</p>
+    <div class="pay">
+      <form id="payform" novalidate>
+        <div><label class="l" for="total">Quote total (US dollars)</label><input type="text" id="total" inputmode="decimal" autocomplete="off" placeholder="e.g. 999"></div>
+        <fieldset>
+          <legend>Which payment?</legend>
+          <div class="checks">
+            <label><input type="radio" id="p-dep" name="part" value="dep" checked> 33% deposit</label>
+            <label><input type="radio" id="p-bal" name="part" value="bal"> Remaining balance</label>
+          </div>
+        </fieldset>
+      </form>
+      <div class="due">
+        <div class="kick" style="margin:0">Amount due</div>
+        <div class="amt" id="amt" aria-live="polite">$0.00</div>
+        <p id="paynote" aria-live="polite"></p>
+        <div class="btns">
+          <a class="btn p" id="pp" target="_blank" rel="noopener noreferrer" hidden>Pay with PayPal, Venmo or card</a>
+          <a class="btn" id="sp" target="_blank" rel="noopener noreferrer" hidden>Pay with Stripe</a>
+        </div>
+        <p>Payment opens in a new tab on the provider's own page. This site never sees your card details.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -498,7 +539,7 @@ footer .wrap{padding-block:48px 32px}
     <div class="fgrid">
       <div><a class="mark" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="7" width="56" height="40" rx="4" fill="#0b110d" stroke="#5cf28c" stroke-width="2.5"/><g fill="none" stroke="#5cf28c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l4 3-4 3"/><path d="M18 17h18"/><path d="M14 25h30" opacity=".6"/><path d="M18 32h22" opacity=".8"/><path d="M14 39h12"/></g><rect x="29" y="35.5" width="4.5" height="7" fill="#5cf28c"/><path d="M27 47h10l2 7H25z" fill="#5cf28c" opacity=".7"/><rect x="18" y="54" width="28" height="3.5" rx="1.5" fill="#5cf28c"/></svg><span>Bug_<b>Delivery</b> <small>by Hackesteck</small></span></a><p>Independent, researcher-led manual and automated penetration testing for businesses that want to find the vulnerabilities first.</p></div>
       <div><h4>Services</h4><ul><li><a href="#services">Web application testing</a></li><li><a href="#services">API and GraphQL testing</a></li><li><a href="#services">External attack surface</a></li><li><a href="#services">Retest and fix verification</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#founder">About</a></li><li><a href="#process">Process</a></li><li><a href="#sample">Sample report</a></li><li><a href="#faq">FAQ</a></li><li><a href="#record">Track record</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#founder">About</a></li><li><a href="#process">Process</a></li><li><a href="#sample">Sample report</a></li><li><a href="#faq">FAQ</a></li><li><a href="#record">Track record</a></li><li id="footpay" hidden><a href="#pay">Pay your invoice</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h4>Connect</h4><ul><li><a href="https://app.intigriti.com/profile/hackesteck">Intigriti</a></li><li><a href="mailto:eddiegaines759@gmail.com">eddiegaines759@gmail.com</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 Bug_Delivery by Hackesteck · Eddie Gaines</span><span>Authorized testing only, under a signed scope agreement.</span></div>
@@ -567,6 +608,39 @@ f.addEventListener('submit',e=>e.preventDefault());
 document.getElementById('copy').addEventListener('click',()=>copy(out.textContent,out,'Brief copied'));
 document.getElementById('copymail').addEventListener('click',()=>{const m=document.getElementById('mail');copy(m.textContent,m,'Email copied')});
 build();
+}
+</script>
+<script>
+{
+// ===== YOUR PAYMENT LINKS: paste them between the quotes =====
+// The pay section stays hidden until at least one link is filled in.
+const PAYPAL_LINK='https://www.paypal.com/ncp/payment/TC6D5W9HFNHF6';
+const STRIPE_LINK=''; // e.g. https://buy.stripe.com/xxxxxxxx
+// Public links only. Never put a secret key (sk_...) in this file.
+// =============================================================
+const pal=/^https:\/\/www\.paypal\.com\/ncp\/payment\/[A-Z0-9]+$/.test(PAYPAL_LINK)?PAYPAL_LINK:'';
+const str=/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/.test(STRIPE_LINK)?STRIPE_LINK:'';
+const $=id=>document.getElementById(id);
+if(pal||str){
+  for(const id of['pay','footpay','faqpay'])$(id).hidden=false;
+  $('pp').hidden=!pal;$('sp').hidden=!str;
+  const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const cents=()=>{const t=$('total').value.trim().replace(/^\$\s*/,'');
+    if(!/^(\d{1,6}|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(t))return 0;
+    return Math.round(Number(t.replace(/,/g,''))*100)};
+  const set=(a,url)=>{if(url){a.href=url;a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}};
+  const upd=()=>{
+    const all=cents(),dep=Math.round(all*33/100),due=$('p-dep').checked?dep:all-dep,ok=due>0;
+    $('amt').textContent=usd(due);
+    $('paynote').textContent=!ok?($('total').value.trim()?'Enter the total as a number, like 999 or 1,250.50.':'Enter your quote total to see the amount.')
+      :'On the payment page, type in exactly '+usd(due)+'.';
+    set($('pp'),ok&&pal?pal:'');
+    set($('sp'),ok&&str?str:'');
+  };
+  $('payform').addEventListener('input',upd);$('payform').addEventListener('change',upd);
+  $('payform').addEventListener('submit',e=>e.preventDefault());
+  upd();
+}
 }
 </script>
 </body>
